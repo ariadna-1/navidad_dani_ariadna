@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Estructura</title>
+</head>
+<body>
+    <canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+    <!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./js/three.module.js",
+            "three/OrbitControls": "./js/OrbitControls.js" 
+        }
+}
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import {OrbitControls} from 'three/OrbitControls';
+    console.log(OrbitControls);
+    import {RoundedBoxGeometry} from "./js/RoundedBoxGeometry.js"
+
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+    var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'), antialias: true,
+    });
+    renderer.setPixelRatio(window.decivePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x27CFF5);
+
+
+// 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+    var scene = new THREE.Scene();
+
+//🎥🎥 Agregar una cámara de perspectiva
+    var camera = new THREE.PerspectiveCamera(70,window.innerWidth / window.innerHeight,0.1,2000
+      );
+    scene.add(camera);
+
+    //Settings de la cámara
+    camera.position.set(0, 4, 15);
+
+    // Añadiendo los OrbitControls
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    var gridHelper = new THREE . GridHelper(50,50);
+    scene. add (gridHelper);
+
+    var gridHelper = new THREE.PolarGridHelper (20, 16, 20, 64);
+    //scene.add (gridhelper);
+
+    var gridHelper = new THREE.AxesHelper (0);
+    scene.add (gridHelper);
+     var light1= new THREE.DirectionalLight(0xFFFFFF,0.8);
+     light1.position.set(50,50,50);
+     scene.add(light1);
+
+     // Espacio para colocar los objetos
+    var geometry01 = new THREE.BoxGeometry (500, 0.5, 500);
+    var material01 = new THREE.MeshLambertMaterial({ color:0x00fff1,
+     side: THREE.DoubleSide
+     });
+    var mesh01 = new THREE.Mesh(geometry01,material01);
+    scene.add(mesh01);
+    mesh01.position.set(0,0,0,2);
+
+
+// 🎄 Árbol
+var grupoArbol = new THREE.Group();
+
+var tronco = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.5, 0.5, 2, 6),
+  new THREE.MeshLambertMaterial({ color: 0x8b4513 })
+);
+tronco.position.set(0, 1, 0);
+grupoArbol.add(tronco);
+
+var hoja1 = new THREE.Mesh(
+  new THREE.ConeGeometry(2, 2.5, 6),
+  new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+hoja1.position.set(0, 2.5, 0);
+grupoArbol.add(hoja1);
+
+var hoja2 = new THREE.Mesh(
+  new THREE.ConeGeometry(1.6, 2.0, 6),
+  new THREE.MeshLambertMaterial({ color: 0x0e8030 })
+);
+hoja2.position.set(0, 3.6, 0);
+grupoArbol.add(hoja2);
+
+var hoja3 = new THREE.Mesh(
+  new THREE.ConeGeometry(1.2, 1.6, 6),
+  new THREE.MeshLambertMaterial({ color: 0x1aa347 })
+);
+hoja3.position.set(0, 4.4, 0);
+grupoArbol.add(hoja3);
+
+grupoArbol.position.set(-9, 0, -9);
+scene.add(grupoArbol);
+
+
+     //🎰🎰Rendering y animación
+    requestAnimationFrame(render);
+    function render() {
+
+    //🪄🪄 Animación - 
+
+    //🎮🎮Actualización del OrbitControls para generar la suavidad de movimiento
+    controls.update();
+
+    //Llamado para renderizar y volver a llamar a la misma función (render)
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+    }
+
+</script>
+</body>
+</html>

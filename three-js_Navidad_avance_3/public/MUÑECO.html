@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Estructura</title>
+</head>
+<body>
+    <canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+    <!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./js/three.module.js",
+            "three/OrbitControls": "./js/OrbitControls.js" 
+        }
+}
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import {OrbitControls} from 'three/OrbitControls';
+    console.log(OrbitControls);
+    import {RoundedBoxGeometry} from "./js/RoundedBoxGeometry.js"
+
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+    var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'), antialias: true,
+    });
+    renderer.setPixelRatio(window.decivePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x27CFF5);
+
+
+// 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+    var scene = new THREE.Scene();
+
+//🎥🎥 Agregar una cámara de perspectiva
+    var camera = new THREE.PerspectiveCamera(70,window.innerWidth / window.innerHeight,0.1,2000
+      );
+    scene.add(camera);
+
+    //Settings de la cámara
+    camera.position.set(0, 4, 15);
+
+    // Añadiendo los OrbitControls
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    var gridHelper = new THREE . GridHelper(50,50);
+    scene. add (gridHelper);
+
+    var gridHelper = new THREE.PolarGridHelper (20, 16, 20, 64);
+    //scene.add (gridhelper);
+
+    var gridHelper = new THREE.AxesHelper (0);
+    scene.add (gridHelper);
+     var light1= new THREE.DirectionalLight(0xFFFFFF,0.8);
+     light1.position.set(50,50,50);
+     scene.add(light1);
+
+     // Espacio para colocar los objetos
+    var geometry01 = new THREE.BoxGeometry (500, 0.5, 500);
+    var material01 = new THREE.MeshLambertMaterial({ color:0x00fff1,
+     side: THREE.DoubleSide
+     });
+    var mesh01 = new THREE.Mesh(geometry01,material01);
+    scene.add(mesh01);
+    mesh01.position.set(0,0,0,2);
+
+
+//  Muñeco de nieve hecho con figuras geométricas
+var grupoNieve = new THREE.Group();
+
+//  Materiales
+var matBlanco = new THREE.MeshLambertMaterial({ color: 0xffffff });
+var matNegro = new THREE.MeshLambertMaterial({ color: 0x000000 });
+var matNaranja = new THREE.MeshLambertMaterial({ color: 0xffa500 });
+
+// Cuerpo (3 esferas)
+var cuerpoAbajo = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 10), matBlanco);
+cuerpoAbajo.position.set(0, 1.5, 0);
+grupoNieve.add(cuerpoAbajo);
+
+var cuerpoMedio = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 10), matBlanco);
+cuerpoMedio.position.set(0, 3.3, 0);
+grupoNieve.add(cuerpoMedio);
+
+var cabeza = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 10), matBlanco);
+cabeza.position.set(0, 4.8, 0);
+grupoNieve.add(cabeza);
+
+//  Sombrero (cilindro + disco)
+var baseSombrero = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.2, 8), matNegro);
+baseSombrero.position.set(0, 5.4, 0);
+grupoNieve.add(baseSombrero);
+
+var copaSombrero = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.0, 8), matNegro);
+copaSombrero.position.set(0, 5.9, 0);
+grupoNieve.add(copaSombrero);
+
+// Ojos (2 esferas pequeñas)
+var ojoIzq = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), matNegro);
+ojoIzq.position.set(-0.25, 4.9, 0.75);
+grupoNieve.add(ojoIzq);
+
+var ojoDer = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), matNegro);
+ojoDer.position.set(0.25, 4.9, 0.75);
+grupoNieve.add(ojoDer);
+
+// Nariz (cono naranja)
+var nariz = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.6, 6), matNaranja);
+nariz.position.set(0, 4.8, 0.9);
+nariz.rotation.x = 1.5;
+grupoNieve.add(nariz);
+
+//  Botones (3 esferas negras)
+var boton1 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), matNegro);
+boton1.position.set(0, 3.5, 1.1);
+grupoNieve.add(boton1);
+
+var boton2 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), matNegro);
+boton2.position.set(0, 2.8, 1.2);
+grupoNieve.add(boton2);
+
+var boton3 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), matNegro);
+boton3.position.set(0, 2.1, 1.1);
+grupoNieve.add(boton3);
+
+// Brazos (cilindros marrones)
+var matBrazo = new THREE.MeshLambertMaterial({ color: 0x8b4513 });
+var brazoIzq = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2, 6), matBrazo);
+brazoIzq.position.set(-1.4, 3.4, 0);
+brazoIzq.rotation.z = 2.2;
+grupoNieve.add(brazoIzq);
+
+var brazoDer = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2, 6), matBrazo);
+brazoDer.position.set(1.4, 3.4, 0);
+brazoDer.rotation.z = -2.2;
+grupoNieve.add(brazoDer);
+
+// Colocamos el muñeco en su esquina
+grupoNieve.position.set(9, 0, 9);
+scene.add(grupoNieve);
+
+
+     //🎰🎰Rendering y animación
+    requestAnimationFrame(render);
+    function render() {
+
+    //🪄🪄 Animación - 
+
+    //🎮🎮Actualización del OrbitControls para generar la suavidad de movimiento
+    controls.update();
+
+    //Llamado para renderizar y volver a llamar a la misma función (render)
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+    }
+
+</script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Aldea Navideña - Geométrica (sin movimiento)</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #000; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="myCanvas"></canvas>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/three.module.js",
+    "three/OrbitControls": "./js/OrbitControls.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/OrbitControls';
+
+//  RENDERER 
+var renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById('myCanvas'),
+  antialias: true
+});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x071533); // cielo azul oscuro nocturno
+
+// SCENE 
+var scene = new THREE.Scene();
+
+// CAMERA 
+var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+camera.position.set(0, 8, 25);
+scene.add(camera);
+
+// CONTROLS 
+var controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+
+// LIGHTS 
+var luzDireccional = new THREE.DirectionalLight(0xffffff, 1.0);
+luzDireccional.position.set(10, 20, 10);
+scene.add(luzDireccional);
+
+var luzAmbiente = new THREE.AmbientLight(0x6b6b8f, 0.9);
+scene.add(luzAmbiente);
+
+//SUELO (nieve) 
+var geoSuelo = new THREE.BoxGeometry(120, 0.5, 60);
+var matSuelo = new THREE.MeshLambertMaterial({ color: 0xffffff });
+var meshSuelo = new THREE.Mesh(geoSuelo, matSuelo);
+meshSuelo.position.set(0, -0.25, 0);
+scene.add(meshSuelo);
+
+//CIELO (semiesfera invertida
+var geoCielo = new THREE.SphereGeometry(90, 32, 32);
+var matCielo = new THREE.MeshLambertMaterial({ color: 0x071533, side: THREE.BackSide });
+var meshCielo = new THREE.Mesh(geoCielo, matCielo);
+scene.add(meshCielo);
+
+// LUNA 
+var geoLuna = new THREE.SphereGeometry(3, 20, 20);
+var matLuna = new THREE.MeshLambertMaterial({ color: 0xffffcc });
+var meshLuna = new THREE.Mesh(geoLuna, matLuna);
+meshLuna.position.set(-10, 28, -10);
+scene.add(meshLuna);
+
+// 
+
+// Casa 1
+var grupoCasa1 = new THREE.Group();
+
+var geoCasa1 = new THREE.BoxGeometry(4, 3.2, 3);
+var matCasa1 = new THREE.MeshLambertMaterial({ color: 0xffd27f });
+var meshCasa1 = new THREE.Mesh(geoCasa1, matCasa1);
+meshCasa1.position.set(0, 1.6, 0);
+grupoCasa1.add(meshCasa1);
+
+// Techo casa1 (cono)
+var geoTecho1 = new THREE.ConeGeometry(3.2, 1.8, 4); // base ancha
+var matTecho1 = new THREE.MeshLambertMaterial({ color: 0xcc0000 });
+var meshTecho1 = new THREE.Mesh(geoTecho1, matTecho1);
+meshTecho1.position.set(0, 3.3, 0);
+grupoCasa1.add(meshTecho1);
+
+// Ventanas (prismas rectangulares) - frontal
+var geoVent1 = new THREE.BoxGeometry(0.7, 0.9, 0.08);
+var matVent = new THREE.MeshLambertMaterial({ color: 0xffffcc });
+var meshVent1 = new THREE.Mesh(geoVent1, matVent);
+meshVent1.position.set(-0.9, 2.0, 1.51); // pegada a la cara frontal
+grupoCasa1.add(meshVent1);
+
+var meshVent2 = new THREE.Mesh(geoVent1, matVent);
+meshVent2.position.set(0.9, 2.0, 1.51);
+grupoCasa1.add(meshVent2);
+
+// Puerta (prisma)
+var geoPuerta1 = new THREE.BoxGeometry(0.9, 1.6, 0.08);
+var matPuerta = new THREE.MeshLambertMaterial({ color: 0x8b4513 });
+var meshPuerta1 = new THREE.Mesh(geoPuerta1, matPuerta);
+meshPuerta1.position.set(0, 0.9, 1.51);
+grupoCasa1.add(meshPuerta1);
+
+grupoCasa1.position.set(-12, 0, 2);
+scene.add(grupoCasa1);
+
+// Casa 2
+var grupoCasa2 = new THREE.Group();
+
+var geoCasa2 = new THREE.BoxGeometry(3.6, 2.8, 3.2);
+var matCasa2 = new THREE.MeshLambertMaterial({ color: 0x99dd99 });
+var meshCasa2 = new THREE.Mesh(geoCasa2, matCasa2);
+meshCasa2.position.set(0, 1.4, 0);
+grupoCasa2.add(meshCasa2);
+
+// Techo casa2 (cono)
+var geoTecho2 = new THREE.ConeGeometry(3, 1.6, 4);
+var matTecho2 = new THREE.MeshLambertMaterial({ color: 0xff3333 });
+var meshTecho2 = new THREE.Mesh(geoTecho2, matTecho2);
+meshTecho2.position.set(0, 2.8, 0);
+grupoCasa2.add(meshTecho2);
+
+// Ventanas casa2 (dos en fachada)
+var geoVentSmall = new THREE.BoxGeometry(0.5, 0.6, 0.06);
+var meshVent3 = new THREE.Mesh(geoVentSmall, matVent);
+meshVent3.position.set(-0.8, 1.4, 1.61);
+grupoCasa2.add(meshVent3);
+
+var meshVent4 = new THREE.Mesh(geoVentSmall, matVent);
+meshVent4.position.set(0.8, 1.4, 1.61);
+grupoCasa2.add(meshVent4);
+
+// Puerta casa2
+var geoPuerta2 = new THREE.BoxGeometry(0.7, 1.2, 0.06);
+var meshPuerta2 = new THREE.Mesh(geoPuerta2, matPuerta);
+meshPuerta2.position.set(0, 0.6, 1.61);
+grupoCasa2.add(meshPuerta2);
+
+grupoCasa2.position.set(-6, 0, -1);
+scene.add(grupoCasa2);
+
+// Casa 3
+var grupoCasa3 = new THREE.Group();
+
+var geoCasa3 = new THREE.BoxGeometry(4.5, 3.4, 3.2);
+var matCasa3 = new THREE.MeshLambertMaterial({ color: 0xff99cc });
+var meshCasa3 = new THREE.Mesh(geoCasa3, matCasa3);
+meshCasa3.position.set(0, 1.7, 0);
+grupoCasa3.add(meshCasa3);
+
+// Techo casa3 (cono)
+var geoTecho3 = new THREE.ConeGeometry(3.4, 2.0, 4);
+var matTecho3 = new THREE.MeshLambertMaterial({ color: 0x006600 });
+var meshTecho3 = new THREE.Mesh(geoTecho3, matTecho3);
+meshTecho3.position.set(0, 3.8, 0);
+grupoCasa3.add(meshTecho3);
+
+// Ventanas grandes (rectángulos)
+var geoVentLarge = new THREE.BoxGeometry(1.0, 1.2, 0.08);
+var meshVent5 = new THREE.Mesh(geoVentLarge, matVent);
+meshVent5.position.set(-1.0, 2.0, 1.61);
+grupoCasa3.add(meshVent5);
+
+var meshVent6 = new THREE.Mesh(geoVentLarge, matVent);
+meshVent6.position.set(1.0, 2.0, 1.61);
+grupoCasa3.add(meshVent6);
+
+// Puerta casa3
+var geoPuerta3 = new THREE.BoxGeometry(0.9, 1.8, 0.08);
+var meshPuerta3 = new THREE.Mesh(geoPuerta3, matPuerta);
+meshPuerta3.position.set(0, 0.9, 1.61);
+grupoCasa3.add(meshPuerta3);
+
+grupoCasa3.position.set(0, 0, 1.5);
+scene.add(grupoCasa3);
+
+// Casa 4 
+var grupoCasa4 = new THREE.Group();
+var geoCasa4 = new THREE.BoxGeometry(3.4, 2.6, 2.8);
+var matCasa4 = new THREE.MeshLambertMaterial({ color: 0x66ccff });
+var meshCasa4 = new THREE.Mesh(geoCasa4, matCasa4);
+meshCasa4.position.set(0, 1.3, 0);
+grupoCasa4.add(meshCasa4);
+
+var geoTecho4 = new THREE.ConeGeometry(2.8, 1.6, 4);
+var matTecho4 = new THREE.MeshLambertMaterial({ color: 0xcc3300 });
+var meshTecho4 = new THREE.Mesh(geoTecho4, matTecho4);
+meshTecho4.position.set(0, 2.9, 0);
+grupoCasa4.add(meshTecho4);
+
+// Ventana 
+var meshVent7 = new THREE.Mesh(geoVentSmall, matVent);
+meshVent7.position.set(0, 1.4, 1.41);
+grupoCasa4.add(meshVent7);
+
+grupoCasa4.position.set(6, 0, 0);
+scene.add(grupoCasa4);
+
+// === ARBOLES ===
+
+// === ARBOLES GRANDES DE ALDEA ===
+
+// Árbol 1 (izquierda)
+var grupoArbol1 = new THREE.Group();
+
+var tronco1 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.7, 0.7, 3, 6),
+    new THREE.MeshLambertMaterial({ color: 0x8b4513 })
+);
+tronco1.position.set(0, 1.5, 0);
+grupoArbol1.add(tronco1);
+
+var copa1_1 = new THREE.Mesh(
+    new THREE.ConeGeometry(3, 4, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa1_1.position.set(0, 4, 0);
+grupoArbol1.add(copa1_1);
+
+var copa1_2 = new THREE.Mesh(
+    new THREE.ConeGeometry(2.2, 3, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa1_2.position.set(0, 6.2, 0);
+grupoArbol1.add(copa1_2);
+
+grupoArbol1.position.set(3, 0, -4);
+scene.add(grupoArbol1);
+
+
+// Árbol 2 (centro) ***EL MÁS GRANDE***
+var grupoArbol2 = new THREE.Group();
+
+var tronco2 = new THREE.Mesh(
+    new THREE.CylinderGeometry(1, 1, 4.5, 6),
+    new THREE.MeshLambertMaterial({ color: 0x8b4513 })
+);
+tronco2.position.set(0, 2.2, 0);
+grupoArbol2.add(tronco2);
+
+var copa2_1 = new THREE.Mesh(
+    new THREE.ConeGeometry(4.5, 6, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa2_1.position.set(0, 6, 0);
+grupoArbol2.add(copa2_1);
+
+var copa2_2 = new THREE.Mesh(
+    new THREE.ConeGeometry(3.6, 5, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa2_2.position.set(0, 9.3, 0);
+grupoArbol2.add(copa2_2);
+
+var copa2_3 = new THREE.Mesh(
+    new THREE.ConeGeometry(2.6, 4, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa2_3.position.set(0, 12, 0);
+grupoArbol2.add(copa2_3);
+
+grupoArbol2.position.set(0, 0, -6.5);
+scene.add(grupoArbol2);
+
+
+// Árbol 3 (derecha) - mediano grande
+var grupoArbol3 = new THREE.Group();
+
+var tronco3 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.8, 0.8, 3.5, 6),
+    new THREE.MeshLambertMaterial({ color: 0x8b4513 })
+);
+tronco3.position.set(0, 1.75, 0);
+grupoArbol3.add(tronco3);
+
+var copa3_1 = new THREE.Mesh(
+    new THREE.ConeGeometry(3.2, 4.5, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa3_1.position.set(0, 4.5, 0);
+grupoArbol3.add(copa3_1);
+
+var copa3_2 = new THREE.Mesh(
+    new THREE.ConeGeometry(2.4, 3.5, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa3_2.position.set(0, 6.8, 0);
+grupoArbol3.add(copa3_2);
+
+grupoArbol3.position.set(-3, 0, -4);
+scene.add(grupoArbol3);
+
+// === MAS ARBOLES PARA RELLENAR EL PUEBLO ===
+
+// Árbol grande lateral izquierdo
+var grupoArbol4 = new THREE.Group();
+
+var tronco4 = new THREE.Mesh(
+    new THREE.CylinderGeometry(1, 1, 4, 6),
+    new THREE.MeshLambertMaterial({ color: 0x8b4513 })
+);
+tronco4.position.set(0, 2, 0);
+grupoArbol4.add(tronco4);
+
+var copa4_1 = new THREE.Mesh(
+    new THREE.ConeGeometry(4, 6, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa4_1.position.set(0, 5, 0);
+grupoArbol4.add(copa4_1);
+
+grupoArbol4.position.set(-10, 0, -5);
+scene.add(grupoArbol4);
+
+
+// Árbol mediano izquierdo
+var grupoArbol5 = new THREE.Group();
+
+var tronco5 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.9, 0.9, 3.5, 6),
+    new THREE.MeshLambertMaterial({ color: 0x8b4513 })
+);
+tronco5.position.set(0, 1.75, 0);
+grupoArbol5.add(tronco5);
+
+var copa5_1 = new THREE.Mesh(
+    new THREE.ConeGeometry(3.2, 4.5, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa5_1.position.set(0, 4.5, 0);
+grupoArbol5.add(copa5_1);
+
+grupoArbol5.position.set(-8, 0, -2);
+scene.add(grupoArbol5);
+
+
+// Árbol pequeño frontal
+var grupoArbol6 = new THREE.Group();
+
+var tronco6 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.6, 0.6, 2, 6),
+    new THREE.MeshLambertMaterial({ color: 0x8b4513 })
+);
+tronco6.position.set(0, 1, 0);
+grupoArbol6.add(tronco6);
+
+var copa6 = new THREE.Mesh(
+    new THREE.ConeGeometry(2.2, 3, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa6.position.set(0, 2.8, 0);
+grupoArbol6.add(copa6);
+
+grupoArbol6.position.set(-4, 0, 3);
+scene.add(grupoArbol6);
+
+
+// Árbol mediano derecha
+var grupoArbol7 = new THREE.Group();
+
+var tronco7 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.9, 0.9, 3.5, 6),
+    new THREE.MeshLambertMaterial({ color: 0x8b4513 })
+);
+tronco7.position.set(0, 1.75, 0);
+grupoArbol7.add(tronco7);
+
+var copa7_1 = new THREE.Mesh(
+    new THREE.ConeGeometry(3.4, 5, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa7_1.position.set(0, 5, 0);
+grupoArbol7.add(copa7_1);
+
+grupoArbol7.position.set(8, 0, -4);
+scene.add(grupoArbol7);
+
+
+// Árbol grande derecha
+var grupoArbol8 = new THREE.Group();
+
+var tronco8 = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.2, 1.2, 5, 6),
+    new THREE.MeshLambertMaterial({ color: 0x8b4513 })
+);
+tronco8.position.set(0, 2.5, 0);
+grupoArbol8.add(tronco8);
+
+var copa8_1 = new THREE.Mesh(
+    new THREE.ConeGeometry(4.8, 6.2, 4),
+    new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+copa8_1.position.set(0, 6.5, 0);
+grupoArbol8.add(copa8_1);
+
+grupoArbol8.position.set(12, 0, -6);
+scene.add(grupoArbol8);
+
+
+
+// IGLESIA 
+var grupoIglesia = new THREE.Group();
+
+// Base
+var geoIglBase = new THREE.BoxGeometry(5, 4, 4);
+var matIglBase = new THREE.MeshLambertMaterial({ color: 0xcc3333 });
+var meshIglBase = new THREE.Mesh(geoIglBase, matIglBase);
+meshIglBase.position.set(0, 2, 0);
+grupoIglesia.add(meshIglBase);
+
+// Torre (cilindro)
+var geoIglTorre = new THREE.CylinderGeometry(1.1, 1.1, 8, 8);
+var matIglTorre = new THREE.MeshLambertMaterial({ color: 0xcc4444 });
+var meshIglTorre = new THREE.Mesh(geoIglTorre, matIglTorre);
+meshIglTorre.position.set(0, 7, 0);
+grupoIglesia.add(meshIglTorre);
+
+// Punta torre (cono)
+var geoIglPunta = new THREE.ConeGeometry(1.5, 2, 4);
+var matIglPunta = new THREE.MeshLambertMaterial({ color: 0xffd700 });
+var meshIglPunta = new THREE.Mesh(geoIglPunta, matIglPunta);
+meshIglPunta.position.set(0, 10, 0);
+grupoIglesia.add(meshIglPunta);
+
+// Ventanas iglesia 
+var geoVentIgl = new THREE.BoxGeometry(0.6, 1.4, 0.08);
+var matVentIgl = new THREE.MeshLambertMaterial({ color: 0xffffcc });
+var meshVentIgl1 = new THREE.Mesh(geoVentIgl, matVentIgl);
+meshVentIgl1.position.set(-1.2, 2.0, 2.01);
+grupoIglesia.add(meshVentIgl1);
+
+var meshVentIgl2 = new THREE.Mesh(geoVentIgl, matVentIgl);
+meshVentIgl2.position.set(1.2, 2.0, 2.01);
+grupoIglesia.add(meshVentIgl2);
+
+grupoIglesia.position.set(10, 0, -2);
+scene.add(grupoIglesia);
+
+
+
+// MUÑECO DE NIEVE
+var grupoMuneco = new THREE.Group();
+var matBlanco = new THREE.MeshLambertMaterial({ color: 0xffffff });
+var matNegro = new THREE.MeshLambertMaterial({ color: 0x000000 });
+var matNaranja = new THREE.MeshLambertMaterial({ color: 0xff9900 });
+
+var geoBaseMun = new THREE.SphereGeometry(1, 10, 10);
+var meshBaseMun = new THREE.Mesh(geoBaseMun, matBlanco);
+meshBaseMun.position.set(0, 1, 0);
+grupoMuneco.add(meshBaseMun);
+
+var geoMedMun = new THREE.SphereGeometry(0.65, 10, 10);
+var meshMedMun = new THREE.Mesh(geoMedMun, matBlanco);
+meshMedMun.position.set(0, 2.45, 0);
+grupoMuneco.add(meshMedMun);
+
+var geoHeadMun = new THREE.SphereGeometry(0.45, 10, 10);
+var meshHeadMun = new THREE.Mesh(geoHeadMun, matBlanco);
+meshHeadMun.position.set(0, 3.25, 0);
+grupoMuneco.add(meshHeadMun);
+
+// Nariz (cono)
+var geoNarizMun = new THREE.ConeGeometry(0.12, 0.5, 4);
+var meshNarizMun = new THREE.Mesh(geoNarizMun, matNaranja);
+meshNarizMun.position.set(0.45, 3.25, 0);
+grupoMuneco.add(meshNarizMun);
+
+grupoMuneco.position.set(5, 0, 6);
+scene.add(grupoMuneco);
+
+//REGALOS 
+var geoRegalo = new THREE.BoxGeometry(0.9, 0.8, 0.9);
+var matReg1 = new THREE.MeshLambertMaterial({ color: 0xff0000 });
+var matReg2 = new THREE.MeshLambertMaterial({ color: 0x00ccff });
+var matReg3 = new THREE.MeshLambertMaterial({ color: 0xffdd00 });
+
+var meshReg1 = new THREE.Mesh(geoRegalo, matReg1);
+meshReg1.position.set(-11, 0.4, 3.5);
+scene.add(meshReg1);
+
+var meshReg2 = new THREE.Mesh(geoRegalo, matReg2);
+meshReg2.position.set(-10, 0.4, 4.3);
+scene.add(meshReg2);
+
+var meshReg3 = new THREE.Mesh(geoRegalo, matReg3);
+meshReg3.position.set(-9, 0.4, 3.7);
+scene.add(meshReg3);
+
+//  RENDER 
+requestAnimationFrame(render);
+function render() {
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(render);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>4 objetos</title>
+  <style>
+     body {
+              margin: 0;
+              overflow: hidden;
+          }
+          #boton {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 40px;
+            cursor: pointer;
+          }
+          #activ {
+            color: rgba(9, 245, 9, 0.87);
+          }
+    
+  </style>
+</head>
+<body>
+  
+<!--Boton para activar el pointerlock-->
+  <div id="boton">
+     Para comenzar da clic en + para activar <p id="activ">(  )</p>Mira al rededor usando el mouse, pulsa Esc para parar
+  </div>
+    <canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+    <!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap">
+{
+  "imports": {
+        "imports": {
+        "three": "./js/three.module.js",
+        "three/PointerLockControls": "./js/PointerLockControls.js",
+        "three/interactive": "./js/three.interactive.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { InteractionManager } from 'three/interactive';//añade libreria itneractiva
+        import { TWEEN } from './js/tween.module.min.js'; // Libreria movimiento suave
+        import { PointerLockControls } from 'three/PointerLockControls'; 
+    //import {OrbitControls} from 'three/OrbitControls';
+
+ // console.log(OrbitControls);
+
+    import pinoGrup from"./objetos/arbol.js"
+    import NieveGrup from"./objetos/muñeco.js"
+    import esferaGrup from"./objetos/esferas.js"
+    import regaloGrup from"./objetos/regalo.js"
+
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+    var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'), antialias: true,
+    });
+    renderer.setPixelRatio(window.decivePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x27CFF5);
+
+// 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+    var scene = new THREE.Scene();
+
+// 🎥 Cámara
+var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 12, 22);
+scene.add(camera);
+
+//🎥🎥 Agregar una cámara de perspectiva
+         // Configuración de cámara y escenario ######        
+        var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, .1, 1000);
+        camera.position.set(0, 0, 0);
+
+        // agregar el pointlock ########
+        var controls = new PointerLockControls( camera, renderer.domElement );
+        document.getElementById('activ').onclick=()=>{
+          controls.lock()
+        }
+        controls.addEventListener( 'lock', function () {
+          boton.style.display = 'none';
+        } );
+        controls.addEventListener( 'unlock', function () {
+          boton.style.display = '';
+        } );
+
+        // Añadir interactionManager #######
+        var interactionManager = new InteractionManager(
+          renderer,
+          camera,
+          renderer.domElement
+        );
+
+        var scene =new THREE.Scene();  
+
+    const sizes = { 
+        width: window.innerWidth, 
+        height: window.innerHeight, 
+    }; 
+
+    const canvas = document.getElementById('myCanvas');
+        window.addEventListener('resize', () => { 
+        sizes.width = window.innerWidth; 
+        sizes.height = window.innerHeight; 
+        camera.aspect = sizes.width / sizes.height; 
+        camera.updateProjectionMatrix(); 
+        renderer.setSize(sizes.width, sizes.height); 
+    });
+
+    //Settings de la cámara
+    camera.position.set(170,8,170);
+    camera.rotation.set(0,-15,0);
+
+
+    // Espacio para colocar los objetos
+
+    
+// 🎄 Árbol
+var grupoArbol = new THREE.Group();
+
+var tronco = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.5, 0.5, 2, 6),
+  new THREE.MeshLambertMaterial({ color: 0x8b4513 })
+);
+tronco.position.set(0, 1, 0);
+grupoArbol.add(tronco);
+
+var hoja1 = new THREE.Mesh(
+  new THREE.ConeGeometry(2, 2.5, 6),
+  new THREE.MeshLambertMaterial({ color: 0x0b6623 })
+);
+hoja1.position.set(0, 2.5, 0);
+grupoArbol.add(hoja1);
+
+var hoja2 = new THREE.Mesh(
+  new THREE.ConeGeometry(1.6, 2.0, 6),
+  new THREE.MeshLambertMaterial({ color: 0x0e8030 })
+);
+hoja2.position.set(0, 3.6, 0);
+grupoArbol.add(hoja2);
+
+var hoja3 = new THREE.Mesh(
+  new THREE.ConeGeometry(1.2, 1.6, 6),
+  new THREE.MeshLambertMaterial({ color: 0x1aa347 })
+);
+hoja3.position.set(0, 4.4, 0);
+grupoArbol.add(hoja3);
+
+grupoArbol.position.set(-9, 0, -9);
+scene.add(grupoArbol);
+
+// 💡 Faro geométrico (en reemplazo de la estrella)
+var grupoFaro = new THREE.Group();
+
+// Base del faro
+var baseFaro = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.5, 2.5, 2, 8),
+  new THREE.MeshLambertMaterial({ color: 0x999999 })
+);
+baseFaro.position.set(0, 1, 0);
+grupoFaro.add(baseFaro);
+
+// Torre del faro
+var torreFaro = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.8, 1.2, 6, 8),
+  new THREE.MeshLambertMaterial({ color: 0xff4444 })
+);
+torreFaro.position.set(0, 4, 0);
+grupoFaro.add(torreFaro);
+
+// Sección de luz
+var luzFaro = new THREE.Mesh(
+  new THREE.BoxGeometry(1.5, 1, 1.5),
+  new THREE.MeshLambertMaterial({ color: 0xffee66 })
+);
+luzFaro.position.set(0, 7.5, 0);
+grupoFaro.add(luzFaro);
+
+// Techo del faro
+var techoFaro = new THREE.Mesh(
+  new THREE.ConeGeometry(1.2, 1.2, 6),
+  new THREE.MeshLambertMaterial({ color: 0x333333 })
+);
+techoFaro.position.set(0, 8.4, 0);
+grupoFaro.add(techoFaro);
+
+grupoFaro.position.set(9, 0, -9);
+scene.add(grupoFaro);
+
+// ⛄ Muñeco de nieve hecho con figuras geométricas
+var grupoNieve = new THREE.Group();
+
+// 🎨 Materiales
+var matBlanco = new THREE.MeshLambertMaterial({ color: 0xffffff });
+var matNegro = new THREE.MeshLambertMaterial({ color: 0x000000 });
+var matNaranja = new THREE.MeshLambertMaterial({ color: 0xffa500 });
+
+// 🎯 Cuerpo (3 esferas)
+var cuerpoAbajo = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 10), matBlanco);
+cuerpoAbajo.position.set(0, 1.5, 0);
+grupoNieve.add(cuerpoAbajo);
+
+var cuerpoMedio = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 10), matBlanco);
+cuerpoMedio.position.set(0, 3.3, 0);
+grupoNieve.add(cuerpoMedio);
+
+var cabeza = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 10), matBlanco);
+cabeza.position.set(0, 4.8, 0);
+grupoNieve.add(cabeza);
+
+// 🎩 Sombrero (cilindro + disco)
+var baseSombrero = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.2, 8), matNegro);
+baseSombrero.position.set(0, 5.4, 0);
+grupoNieve.add(baseSombrero);
+
+var copaSombrero = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.0, 8), matNegro);
+copaSombrero.position.set(0, 5.9, 0);
+grupoNieve.add(copaSombrero);
+
+// 👀 Ojos (2 esferas pequeñas)
+var ojoIzq = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), matNegro);
+ojoIzq.position.set(-0.25, 4.9, 0.75);
+grupoNieve.add(ojoIzq);
+
+var ojoDer = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), matNegro);
+ojoDer.position.set(0.25, 4.9, 0.75);
+grupoNieve.add(ojoDer);
+
+// 👃 Nariz (cono naranja)
+var nariz = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.6, 6), matNaranja);
+nariz.position.set(0, 4.8, 0.9);
+nariz.rotation.x = 1.5;
+grupoNieve.add(nariz);
+
+// ⚫ Botones (3 esferas negras)
+var boton1 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), matNegro);
+boton1.position.set(0, 3.5, 1.1);
+grupoNieve.add(boton1);
+
+var boton2 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), matNegro);
+boton2.position.set(0, 2.8, 1.2);
+grupoNieve.add(boton2);
+
+var boton3 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), matNegro);
+boton3.position.set(0, 2.1, 1.1);
+grupoNieve.add(boton3);
+
+// 🎁 Brazos (cilindros marrones)
+var matBrazo = new THREE.MeshLambertMaterial({ color: 0x8b4513 });
+var brazoIzq = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2, 6), matBrazo);
+brazoIzq.position.set(-1.4, 3.4, 0);
+brazoIzq.rotation.z = 2.2;
+grupoNieve.add(brazoIzq);
+
+var brazoDer = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2, 6), matBrazo);
+brazoDer.position.set(1.4, 3.4, 0);
+brazoDer.rotation.z = -2.2;
+grupoNieve.add(brazoDer);
+
+// 📍 Colocamos el muñeco en su esquina
+grupoNieve.position.set(9, 0, 9);
+scene.add(grupoNieve);
+
+
+
+// 🎅 Gorro de Santa Claus
+var grupoGorro = new THREE.Group();
+
+var franja = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.2, 1.2, 0.4, 8),
+  new THREE.MeshLambertMaterial({ color: 0xffffff })
+);
+franja.position.set(0, 0.2, 0);
+grupoGorro.add(franja);
+
+var conoGorro = new THREE.Mesh(
+  new THREE.ConeGeometry(1.2, 2.5, 8),
+  new THREE.MeshLambertMaterial({ color: 0xff0000 })
+);
+conoGorro.position.set(0, 1.6, 0);
+grupoGorro.add(conoGorro);
+
+var pompón = new THREE.Mesh(
+  new THREE.SphereGeometry(0.4, 10, 10),
+  new THREE.MeshLambertMaterial({ color: 0xffffff })
+);
+pompón.position.set(0, 3.0, 0);
+grupoGorro.add(pompón);
+
+grupoGorro.position.set(-9, 0, 9);
+scene.add(grupoGorro);
+
+// 🔄 Render loop
+function render() {
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(render);
+}
+render();
+</script>
+</body>
+</html>

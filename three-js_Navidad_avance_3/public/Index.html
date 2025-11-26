@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Escenario_Principal</title>
+</head>
+<body>
+   
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+ 
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+
+<script type="importmap">
+    {
+        "imports":{
+            "three": "./js/three.module.js",
+            "three/OrbitControls": "./js/OrbitControls.js"
+        }
+}
+</script>
+<script type="module">
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three';
+    import {OrbitControls} from 'three/OrbitControls';
+    import {RoundedBoxGeometry} from "./js/RoundedBoxGeometry.js" 
+    console.log(OrbitControls);
+
+//texto de letras
+    import{TextGeometry} from "./js/TextGeometry.js";
+    import{FontLoader} from "./js/FontLoader.js"; 
+
+//declarar objetos agregados 
+    import caja from"./objetos/caja.js"
+    import esfera from"./objetos/esfera.js"
+    import oso from"./objetos/oso.js"
+    import chime from"./objetos/chime.js"
+    import arbol from"./objetos/arbol.js"
+    import aldea from"./objetos/aldea.js"
+    import faro from"./objetos/faro.js"
+    import trineo from"./objetos/trineo.js"
+
+ 
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+    var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'), antialias: true,
+    });
+    renderer.setPixelRatio(window.decivePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x9EEBFF); //COLOR DE FONDO
+ 
+    
+// 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+    var scene = new THREE.Scene();
+ 
+//🎥🎥 Agregar una cámara de perspectiva
+    var camera = new THREE.PerspectiveCamera(70,window.innerWidth / window.innerHeight,0.1,2000
+      );
+    scene.add(camera);
+
+//Codigo agregado para ajuste automatico de canvas______________________________________________________________
+        
+    
+        // Evento para redimensionar el canvas
+        //Sizes: Objeto donde se toman los tamaños interiores 'inner' de la ventana.
+        const sizes = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        };
+        // Tomando el 'canvas' mediante el id 'myCanvas' del HTML para cambiar sus dimensiones
+        const canvas = document.getElementById('myCanvas');
+        // Evento que se ejecutará al redimensionar 'resize' nuestra ventana
+        window.addEventListener('resize', () => {
+        // Actualizando los valores del objeto 'sizes' con las medidas internas de la ventana
+        sizes.width = window.innerWidth;
+        sizes.height = window.innerHeight;
+        // Actualización de los valores en la cámara como la relación-aspecto y la
+        //matriz de proyección.
+        camera.aspect = sizes.width / sizes.height;
+        camera.updateProjectionMatrix();
+        // Aplicando al render el nuevo tamaño del 'viewport'
+        renderer.setSize(sizes.width, sizes.height);
+        });
+ //termina el código agregado de canvas_________________________________________________________________________
+    
+ 
+    //Settings de la cámara
+    camera.position.set(0, 70, 100);
+ 
+    // Añadiendo los OrbitControls
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+           
+
+            // Luz
+      var light = new THREE.DirectionalLight(0xffffff, 1);
+      light.position.set(5, 10, 5);
+      light.castShadow = true;
+      scene.add(light);
+      var ambient = new THREE.AmbientLight(0xffffff, 0.4);
+      scene.add(ambient);
+
+//  comienza codigo Espacio para colocar los objetos
+    //3d box base
+    var geometry1 = new THREE.BoxGeometry(500,0.5,500);
+    var material01 = new THREE.MeshLambertMaterial({
+        color: 0xFFFFFF
+    });  
+    var mesh01 = new THREE.Mesh(geometry1, material01);
+    mesh01.position.set(0, 0, 0);
+    scene.add(mesh01);
+  mesh01.receiveShadow= true;
+    
+    /*
+    var texture1 = new THREE.TextureLoader().load("./image/n1.jpg");
+    var material01= new THREE.MeshLambertMaterial({map:texture1});
+    
+  */
+    //mesh01.receiveShadow= true;
+ 
+  //____________Comienza codigo Escenario Navideño____________________________________________
+    
+//________________caja de regalo 1______________________
+   var escenario1= caja({x:0,y:0,z:0});
+   scene.add(escenario1);
+
+   escenario1.position.set(80,-46,-80);
+   escenario1.scale.set(2,2,2);
+
+   escenario1.receiveShadow= true;
+
+//________________pelota______________________
+   var escenario2= esfera({x:0,y:0,z:0});
+   scene.add(escenario2);
+
+   escenario2.position.set(80,8,80);
+   escenario2.scale.set(3,3,3);
+
+   escenario2.receiveShadow= true;
+
+//________________pelota 2______________________
+   var escenario2= esfera({x:0,y:0,z:0});
+   scene.add(escenario2);
+
+   escenario2.position.set(50,8,-80);
+   escenario2.scale.set(1, 1, 1);
+
+   escenario2.receiveShadow= true;
+
+//________________oso______________________
+   var escenario3= oso({x:0,y:0,z:0});
+   scene.add(escenario3);
+
+   escenario3.position.set(-80,0,-60);
+   escenario3.scale.set(0.2,0.2,0.2);
+
+   escenario3.receiveShadow= true;
+
+
+//________________chimenea______________________
+   var escenario4= chime({x:0,y:0,z:0});
+   scene.add(escenario4);
+
+   escenario4.position.set(-80,-7.5,-80);
+   escenario4.scale.set(0.5, 0.5, 0.5);
+
+   escenario4.receiveShadow= true;
+
+//________________arbol______________________
+   var escenario5= arbol({x:0,y:0,z:0});
+   scene.add(escenario5);
+
+   escenario5.position.set(0,18,-80)
+   escenario5.scale.set(4,4,4);
+
+   escenario5.receiveShadow= true;
+
+
+ //________________aldea______________________
+   var escenario6= aldea({x:0,y:0,z:0});
+   scene.add(escenario6);
+
+   escenario6.position.set(0, 0, 0)
+   escenario6.scale.set(4,4,4);
+
+   escenario6.receiveShadow= true; 
+
+
+//________________faro______________________
+   var escenario7= faro({x:0,y:0,z:0});
+   scene.add(escenario7);
+
+   escenario7.position.set(-90,0,50)
+   escenario7.scale.set(4,4,4);
+
+   escenario7.receiveShadow= true;
+
+//________________trineo______________________
+   var escenario8= trineo({x:0,y:0,z:0});
+   scene.add(escenario8);
+
+   escenario8.position.set(-150,0,0)
+   escenario8.scale.set(3,3,3);
+
+   escenario8.receiveShadow= true;
+
+
+
+//🎰🎰Rendering y animación
+    requestAnimationFrame(render);
+    function render() {
+// flor1.rotation.x +=0.01;
+//  flor2.rotation.y +=0.01;
+//   flor3.rotation.z +=0.01;
+    //🪄🪄 Animación -
+//mesh02.rotation.z +=0.01;
+//mesh03.rotation.z-=0.01;
+    //🎮🎮Actualización del OrbitControls para generar la suavidad de movimiento
+    controls.update();
+ 
+    //Llamado para renderizar y volver a llamar a la misma función (render)
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+    }
+</script>
+</body>
+</html>
